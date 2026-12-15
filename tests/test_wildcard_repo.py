@@ -214,7 +214,7 @@ def test_local_rejects_wildcard(tmp_path):
 
 
 def test_command_generator_wildcard_scan():
-    assert command_generator(_wildcard_scan()) == "satori-v2 scan 'satorici/*' -q 1"
+    assert command_generator(_wildcard_scan()) == "satori scan 'satorici/*' -q 1"
 
 
 def test_wildcard_scan_rows(monkeypatch):

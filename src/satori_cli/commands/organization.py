@@ -87,7 +87,7 @@ def organizations_create(name: str):
     """Create the organization NAME, you are its OWNER (ENTERPRISE plan only)"""
     org = client.post("/organizations", json={"name": name}).json()
     stdout.print(f"Organization {org['id']} created")
-    stdout.print(f"Use it with: satori-v2 organization {org['id']} use")
+    stdout.print(f"Use it with: satori organization {org['id']} use")
 
 
 @organizations.command(name="personal")

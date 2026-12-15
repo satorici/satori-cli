@@ -10,9 +10,7 @@ pip install satori-ci
 
 or `uv tool install satori-ci`.
 
-And use the CLI via `satori-v2` command.
-
-> The console script is installed as `satori-v2` to coexist with the v1 CLI.
+And use the CLI via the `satori` command.
 
 ### From local repository
 
@@ -22,10 +20,10 @@ You'll need [uv](https://docs.astral.sh/uv/) to install dependencies and run ins
 git clone https://github.com/satorici/cli-v2
 cd cli-v2
 uv sync
-uv run satori-v2
+uv run satori
 ```
 
-This method does not place a `satori-v2` command in your `PATH`, you must be in the
+This method does not place a `satori` command in your `PATH`, you must be in the
 repository directory to use the CLI.
 
 ## Authentication
@@ -33,7 +31,7 @@ repository directory to use the CLI.
 Set your API token:
 
 ```
-satori-v2 config token YOUR_TOKEN
+satori config token YOUR_TOKEN
 ```
 
 Use `--profile` to store tokens for different profiles (default is `default`).
@@ -47,7 +45,7 @@ dashboard.
 To verify, run:
 
 ```
-satori-v2 config
+satori config
 ```
 
 It will display your current configuration, token included.
@@ -55,8 +53,8 @@ It will display your current configuration, token included.
 To act on an organization by default (ID or name; `none` goes back to your own account):
 
 ```
-satori-v2 config organization Acme
-satori-v2 config organization none
+satori config organization Acme
+satori config organization none
 ```
 
 ## Commands
@@ -67,12 +65,12 @@ Jobs (runs, scans, monitors), executions (reports), findings (issues) and adviso
 identified by a 21-character ID of letters and digits, e.g. `V1StGXR8Z5jdHi6BmyT7k`. The
 old numeric IDs are no longer accepted: the CLI rejects a malformed ID before calling the
 API. Pass the ID right after the command, before its subcommand
-(`satori-v2 report V1StGXR8Z5jdHi6BmyT7k output`). `scan ID` manages a scan; to scan every
+(`satori report V1StGXR8Z5jdHi6BmyT7k output`). `scan ID` manages a scan; to scan every
 repository of an owner whose name is 21 letters and digits, use `scan owner/*`.
 `search --id-gt ID` / `--id-lt ID` keep executions created after / before execution ID.
 Organization, user, comment and SSH session IDs are still numbers.
 
-Running `satori-v2` with no subcommand lists your jobs (dashboard). Use `--public` to list public jobs.
+Running `satori` with no subcommand lists your jobs (dashboard). Use `--public` to list public jobs.
 
 | Command | Description |
 | --- | --- |
@@ -155,7 +153,7 @@ Organizations are accounts shared by their members (creating one needs an ENTERP
 plan). Commands act on your own account unless an organization is selected with
 `config organization <id|name>` or `organization <id> use` (saved in the profile),
 `--org <id|name>` at the end of any command
-(e.g. `satori-v2 run ./ --org 7`, `satori-v2 report V1StGXR8Z5jdHi6BmyT7k --org Acme`) or `SATORI_ORGANIZATION`.
+(e.g. `satori run ./ --org 7`, `satori report V1StGXR8Z5jdHi6BmyT7k --org Acme`) or `SATORI_ORGANIZATION`.
 
 | Subcommand | Description |
 | --- | --- |
@@ -217,5 +215,5 @@ revoke it on OpenRouter as well, delete it at https://openrouter.ai/settings/key
 ## MCP server (Cursor, Claude Code, Codex)
 
 The MCP server moved to [satorici/satori-mcp](https://github.com/satorici/satori-mcp). It uses the
-same credentials as this CLI (`satori-v2 config token` or `SATORI_TOKEN`) and runs with
+same credentials as this CLI (`satori config token` or `SATORI_TOKEN`) and runs with
 `npx -y github:satorici/satori-mcp`. See https://docs-v2.satori.ci/modes/mcp for agent setup.

@@ -127,7 +127,7 @@ def _openrouter_warning(connection: dict[str, Any]) -> str | None:
     if connection.get("state") == "rejected":
         return (
             "OpenRouter rejects the connected key (revoked or expired): reconnect with "
-            "`satori-v2 settings connect openrouter`"
+            "`satori settings connect openrouter`"
         )
     limit = connection.get("limit")
     remaining = connection.get("limit_remaining")
@@ -513,7 +513,7 @@ def settings_connect(provider: str, no_browser: bool, **kwargs):
     deadline = time.monotonic() + CONNECT_TIMEOUT_S
     pending = (
         "The dashboard finishes the connection once you approve in the browser; "
-        "check it with `satori-v2 settings ai.openrouter`"
+        "check it with `satori settings ai.openrouter`"
     )
     try:
         with stderr.status("Waiting for the connection..."):

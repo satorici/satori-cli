@@ -174,7 +174,7 @@ def test_issue_advisory_create(monkeypatch):
     assert printed[1] == f"View on web: {advisory_url(DRAFT_ADVISORY['id'])}"
     assert warnings == [
         "WARNING: Draft is not published yet. "
-        f"Publish with: satori-v2 issue {FINDING_ID} advisory --publish"
+        f"Publish with: satori issue {FINDING_ID} advisory --publish"
     ]
 
 
@@ -218,7 +218,7 @@ def test_issue_advisory_already_exists_draft(monkeypatch):
     assert printed[0].obj["history"] == HISTORY
     assert warnings == [
         "WARNING: Draft is not published yet. "
-        f"Publish with: satori-v2 issue {FINDING_ID} advisory --publish"
+        f"Publish with: satori issue {FINDING_ID} advisory --publish"
     ]
 
 
@@ -256,7 +256,7 @@ def test_issue_advisory_publish_points_to_publish_without_private_reporting(
     result = CliRunner().invoke(issue, [FINDING_ID, "advisory", "--publish"])
 
     assert result.exit_code == 1
-    assert f"satori-v2 issue {FINDING_ID} publish" in result.output.replace("\n", " ")
+    assert f"satori issue {FINDING_ID} publish" in result.output.replace("\n", " ")
 
 
 def test_issue_advisory_publish_keeps_other_conflicts(monkeypatch):

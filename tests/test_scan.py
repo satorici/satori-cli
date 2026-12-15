@@ -145,7 +145,7 @@ def test_command_generator_scan_order():
 
     assert (
         cmd
-        == "satori-v2 scan satorici/satori-cli satori://code/python/pyspector_v2.yml -q 1"
+        == "satori scan satorici/satori-cli satori://code/python/pyspector_v2.yml -q 1"
     )
 
 
@@ -159,7 +159,7 @@ def test_command_generator_scan_without_quantity():
         }
     )
 
-    assert cmd == "satori-v2 scan satorici/satori-cli satori://code/semgrep.yml"
+    assert cmd == "satori scan satorici/satori-cli satori://code/semgrep.yml"
 
 
 def test_scan_stop_without_id_does_not_create(monkeypatch):

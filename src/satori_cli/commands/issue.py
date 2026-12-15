@@ -519,7 +519,7 @@ def issue_advisory(
                 raise click.ClickException(
                     "This repository does not take private vulnerability reports, "
                     "so it has no advisories. Publish the report as an issue with: "
-                    f"satori-v2 issue {finding_id} publish"
+                    f"satori issue {finding_id} publish"
                 ) from e
             raise
         data = res.json()
@@ -577,5 +577,5 @@ def issue_advisory(
         if not data.get("external_id"):
             stderr.print(
                 "WARNING: Draft is not published yet. "
-                f"Publish with: satori-v2 issue {finding_id} advisory --publish"
+                f"Publish with: satori issue {finding_id} advisory --publish"
             )

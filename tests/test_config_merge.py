@@ -11,7 +11,7 @@ def test_profile_overrides_default(tmp_path, monkeypatch):
         safe_dump({"default": {"width": "100"}, "test_user": {"width": "200"}})
     )
     monkeypatch.setattr(Config, "CONFIG_FILE", creds)
-    monkeypatch.setattr(sys, "argv", ["satori-v2", "--profile", "test_user"])
+    monkeypatch.setattr(sys, "argv", ["satori", "--profile", "test_user"])
     cfg = Config()
     assert cfg.get("width") == "200"
 

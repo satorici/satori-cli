@@ -69,11 +69,11 @@ def command_generator(job: dict):
     job_type: str = job["type"]
 
     if job_type == "MONITOR":
-        return f"satori-v2 run {job['playbook_source']}"
+        return f"satori run {job['playbook_source']}"
 
     if job_type == "SCAN":
         repository = job["repository_data"]["repository"]
-        command = ["satori-v2", "scan"]
+        command = ["satori", "scan"]
         if repository.endswith("/*"):
             command.append(f"'{repository}'")
         else:
@@ -85,7 +85,7 @@ def command_generator(job: dict):
             command.extend(["-q", str(quantity)])
         return " ".join(command)
 
-    return f"satori-v2 {job_type.lower()} {job['playbook_source']}"
+    return f"satori {job_type.lower()} {job['playbook_source']}"
 
 
 def _wildcard_scan_rows(job: dict) -> list[tuple[str, str]]:

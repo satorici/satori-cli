@@ -2,9 +2,9 @@
 settings:
   name: Quality checks (python/uv)
   image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
-# Every check runs at the same time on local runs (satori-v2 local / run_local).
+# Every check runs at the same time on local runs (satori local / run_local).
 setParallel: true
-# Defaults for a full run; `satori-v2 local --changed` (or run_local changed=true) passes
+# Defaults for a full run; `satori local --changed` (or run_local changed=true) passes
 # the changed files and the git ref instead.
 CHANGED_FILES:
 - - "."

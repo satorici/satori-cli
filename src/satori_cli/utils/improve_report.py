@@ -316,7 +316,7 @@ def improve_advisory(finding_id: str, persist: bool = True) -> Optional[dict[str
     Claude could not produce a parseable answer (including a missing remediation field, an
     invalid CVSS vector, or an invalid severity label). Raises UsageLimitError on a usage
     limit. Only a draft can be changed; once published to GitHub the advisory text is fixed
-    there (same rule as `satori-v2 advisory edit`), so this is a no-op on an
+    there (same rule as `satori advisory edit`), so this is a no-op on an
     already-published one.
     """
     advisory = _find_advisory(finding_id)
