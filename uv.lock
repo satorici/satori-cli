@@ -1310,7 +1310,7 @@ wheels = [
 ]
 
 [[package]]
-name = "satori-cli"
+name = "satori-ci"
 version = "2.0.0"
 source = { editable = "." }
 dependencies = [

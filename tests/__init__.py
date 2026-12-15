@@ -10,7 +10,7 @@ _version = importlib.metadata.version
 
 
 def _patched_version(distribution_name: str) -> str:
-    if distribution_name == "satori-cli":
+    if distribution_name == "satori-ci":
         return "0.1.0"
     return _version(distribution_name)
 

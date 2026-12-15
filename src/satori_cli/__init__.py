@@ -37,7 +37,7 @@ from .utils import options as opts
 from .utils.console import stderr
 from .utils.misc import list_jobs
 
-PACKAGE_NAME = "satori-cli"
+PACKAGE_NAME = "satori-ci"
 VERSION = version(PACKAGE_NAME)
 
 

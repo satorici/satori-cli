@@ -5,10 +5,10 @@
 ### From PyPI
 
 ```
-pip install satori-cli
+pip install satori-ci
 ```
 
-or `uv tool install satori-cli`.
+or `uv tool install satori-ci`.
 
 And use the CLI via `satori-v2` command.
 

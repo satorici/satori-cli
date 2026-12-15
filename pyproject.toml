@@ -1,5 +1,5 @@
 [project]
-name = "satori-cli"
+name = "satori-ci"
 version = "2.0.0"
 authors = [{ name = "Satori CI", email = "info@satori.ci" }]
 dependencies = [
@@ -26,7 +26,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project.scripts]
-satori-v2 = "satori_cli:main"
+satori = "satori_cli:main"
 
 [dependency-groups]
 dev = [
