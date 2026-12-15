@@ -16,8 +16,8 @@ def update():
         "-m",
         "pip",
         "install",
-        "--force-reinstall",
-        "git+https://github.com/satorici/cli-v2",
+        "--upgrade",
+        "satori-cli",
     ]
     # PEP 668: Homebrew/distro Pythons refuse pip installs outside a venv.
     # The CLI is already installed there, so updating it in place is intended.

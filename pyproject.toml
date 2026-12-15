@@ -1,6 +1,6 @@
 [project]
 name = "satori-cli"
-version = "0.1.0"
+version = "2.0.0"
 authors = [{ name = "Satori CI", email = "info@satori.ci" }]
 dependencies = [
     "httpx2>=2.5.0",

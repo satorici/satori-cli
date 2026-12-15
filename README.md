@@ -2,11 +2,13 @@
 
 ## Install
 
-### From GitHub
+### From PyPI
 
 ```
-pip install git+https://github.com/satorici/cli-v2
+pip install satori-cli
 ```
+
+or `uv tool install satori-cli`.
 
 And use the CLI via `satori-v2` command.
 
