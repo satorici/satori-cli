@@ -31,8 +31,20 @@ repository directory to use the CLI.
 Set your API token:
 
 ```
-satori config token YOUR_TOKEN
+satori config token
 ```
+
+It asks for the token without echoing it. When stdin is piped the CLI reads the token from
+stdin instead, for example `pbpaste | satori config token -`. Either way the token stays out
+of your shell history and the process list. In CI, set `SATORI_TOKEN` instead; it takes
+precedence over the credentials file.
+
+`satori config token YOUR_TOKEN` still works. If you use it, start the command with a space
+so the shell doesn't save it to history. In zsh this needs `setopt HIST_IGNORE_SPACE`, and in
+bash `HISTCONTROL=ignorespace`.
+
+`satori config pat` sets your GitHub PAT the same way. The CLI never prints the token:
+`satori config` shows it as `***`.
 
 Use `--profile` to store tokens for different profiles (default is `default`).
 

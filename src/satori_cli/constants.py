@@ -10,6 +10,7 @@ PLAYBOOKS_API_URL = os.getenv(
 )
 
 DASHBOARD_URL = os.getenv("SATORI_DASHBOARD_URL", "https://dashboard.satori.ci")
+TOKENS_URL = f"{DASHBOARD_URL}/tokens"
 
 
 def report_url(execution_id: str) -> str:
