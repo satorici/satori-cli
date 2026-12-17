@@ -229,3 +229,7 @@ revoke it on OpenRouter as well, delete it at https://openrouter.ai/settings/key
 The MCP server moved to [satorici/satori-mcp](https://github.com/satorici/satori-mcp). It uses the
 same credentials as this CLI (`satori config token` or `SATORI_TOKEN`) and runs with
 `npx -y github:satorici/satori-mcp`. See https://docs-v2.satori.ci/modes/mcp for agent setup.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
