@@ -260,7 +260,7 @@ def issue_exploitability(finding_id: str, value: str, reason: str | None, **kwar
         stdout.print(f"Issue {finding_id} exploitability set to {normalized}")
 
 
-@issue.command(name="import-jsspector-fix")
+@issue.command(name="import-fix")
 @click.argument(
     "report",
     type=click.Path(path_type=Path, exists=True, dir_okay=False, readable=True),
@@ -268,26 +268,27 @@ def issue_exploitability(finding_id: str, value: str, reason: str | None, **kwar
 @click.option(
     "--fingerprint",
     required=True,
-    help="Exact JSSpector finding fingerprint to import from REPORT.",
+    help="Exact fingerprint of the finding to import from REPORT.",
 )
 @click.option(
     "--attestation",
     type=click.Path(path_type=Path, exists=True, dir_okay=False, readable=True),
     required=True,
-    help="Validated JSSpector peer-review verdict approving this exact fix.",
+    help="Validated peer-review verdict approving this exact fix.",
 )
 @opts.json_opt
 @click.pass_obj
-def issue_import_jsspector_fix(
+def issue_import_fix(
     finding_id: str,
     report: Path,
     fingerprint: str,
     attestation: Path,
     **kwargs,
 ):
-    """Attach one dynamically proven JSSpector fix to an existing finding.
+    """Attach one dynamically proven fix from a verifier's report to an existing finding.
 
-    This is intentionally narrower than a generic snapshot mutation: the report must contain the
+    REPORT is a spector report: the JSON a verifier prints, whose `tool` names it. This is
+    intentionally narrower than a generic snapshot mutation: the report must contain the
     exact fingerprint, a verified exploit and a non-empty proven diff. Backfill automation can
     therefore update an existing Satori finding without creating a duplicate execution. The
     peer-review verdict must approve the same fingerprint and exact diff.
@@ -297,12 +298,10 @@ def issue_import_jsspector_fix(
     try:
         value = json.loads(report.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise click.ClickException(
-            f"Could not read JSSpector report: {error}"
-        ) from error
+        raise click.ClickException(f"Could not read the report: {error}") from error
     findings = value.get("findings") if isinstance(value, dict) else None
     if not isinstance(findings, list):
-        raise click.ClickException("JSSpector report has no findings array.")
+        raise click.ClickException("The report has no findings array.")
     matches = [
         item
         for item in findings
@@ -332,7 +331,7 @@ def issue_import_jsspector_fix(
         verdict = json.loads(attestation.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise click.ClickException(
-            f"Could not read JSSpector peer-review verdict: {error}"
+            f"Could not read the peer-review verdict: {error}"
         ) from error
     reviewed_fix = verdict.get("fix") if isinstance(verdict, dict) else None
     diff_sha256 = hashlib.sha256(fix["diff"].encode()).hexdigest()
@@ -349,6 +348,11 @@ def issue_import_jsspector_fix(
         raise click.ClickException(
             "The peer-review verdict does not approve this exact proven fix."
         )
+    # The fix names the tool that wrote and proved it, as Satori's parser stores it.
+    tool = value.get("tool") if isinstance(value.get("tool"), dict) else {}
+    name = tool.get("name")
+    if isinstance(name, str) and name:
+        fix = {**fix, "tool": name}
     res = client.patch(
         f"/findings/{finding_id}",
         json={"snapshot_patch": {"fix": fix}},
@@ -356,7 +360,7 @@ def issue_import_jsspector_fix(
     if is_json_output():
         stdout.print_json(data=res.json())
     else:
-        stdout.print(f"Imported proven JSSpector fix into issue {finding_id}")
+        stdout.print(f"Imported proven fix into issue {finding_id}")
 
 
 @issue.command(name="comment")

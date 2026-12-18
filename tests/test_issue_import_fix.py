@@ -69,7 +69,7 @@ def test_imports_only_the_proven_fix_as_a_snapshot_patch(monkeypatch, tmp_path):
         issue,
         [
             FINDING_ID,
-            "import-jsspector-fix",
+            "import-fix",
             str(report),
             "--fingerprint",
             FINGERPRINT,
@@ -107,7 +107,7 @@ def test_refuses_an_unproven_fix_without_mutating_satori(monkeypatch, tmp_path):
         issue,
         [
             FINDING_ID,
-            "import-jsspector-fix",
+            "import-fix",
             str(report),
             "--fingerprint",
             FINGERPRINT,
@@ -134,7 +134,7 @@ def test_refuses_a_verdict_for_a_different_diff(monkeypatch, tmp_path):
         issue,
         [
             FINDING_ID,
-            "import-jsspector-fix",
+            "import-fix",
             str(report),
             "--fingerprint",
             FINGERPRINT,
@@ -145,3 +145,35 @@ def test_refuses_a_verdict_for_a_different_diff(monkeypatch, tmp_path):
 
     assert result.exit_code != 0
     assert "does not approve this exact proven fix" in result.output
+
+
+def test_the_fix_names_the_tool_its_report_names(monkeypatch, tmp_path):
+    request = {}
+
+    def patch(path, json=None, timeout=None):
+        request.update(path=path, json=json)
+        return _FakeResponse()
+
+    monkeypatch.setattr("satori_cli.commands.issue.client.patch", patch)
+    monkeypatch.setattr("satori_cli.commands.issue.is_json_output", lambda: False)
+    monkeypatch.setattr("satori_cli.commands.issue.stdout.print", lambda *_args: None)
+    report = _report(tmp_path)
+    value = json.loads(report.read_text())
+    value["tool"] = {"name": "codeql", "version": "0.1.0"}
+    report.write_text(json.dumps(value))
+
+    result = CliRunner().invoke(
+        issue,
+        [
+            FINDING_ID,
+            "import-fix",
+            str(report),
+            "--fingerprint",
+            FINGERPRINT,
+            "--attestation",
+            str(_attestation(tmp_path)),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert request["json"]["snapshot_patch"]["fix"]["tool"] == "codeql"
