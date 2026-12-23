@@ -28,7 +28,21 @@ repository directory to use the CLI.
 
 ## Authentication
 
-Set your API token:
+Log in:
+
+```
+satori login
+```
+
+It opens the dashboard, where you approve a new API token for this computer. The dashboard
+sends the token to the CLI, which checks it and saves it in `~/.satori_credentials.yml`. The
+token is named `CLI (<hostname>)`; logging in again replaces it. You can revoke it in the
+dashboard's API tokens page.
+
+On a machine without a browser (or over SSH), create a token in the dashboard and run
+`satori login --paste`, or pipe it: `pbpaste | satori login`.
+
+`satori config token` also saves a token, without checking it first:
 
 ```
 satori config token
@@ -88,6 +102,7 @@ Running `satori` with no subcommand lists your jobs (dashboard). Use `--public` 
 | --- | --- |
 | *(default)* | List jobs (dashboard); supports `--page`, `--quantity`, `--public`, `--json` |
 | `jobs` | List jobs (paginated); alias of the default action |
+| `login` | Log in through the dashboard and save the token; `--paste` asks for a token instead, `--profile` picks the profile |
 | `config [key] [value]` | View or set config values for a profile |
 | `local` | Run a playbook locally against the Satori API |
 | `run` | Submit and run a playbook job remotely |
@@ -227,7 +242,7 @@ revoke it on OpenRouter as well, delete it at https://openrouter.ai/settings/key
 ## MCP server (Cursor, Claude Code, Codex)
 
 The MCP server moved to [satorici/satori-mcp](https://github.com/satorici/satori-mcp). It uses the
-same credentials as this CLI (`satori config token` or `SATORI_TOKEN`) and runs with
+same credentials as this CLI (`satori login` or `SATORI_TOKEN`) and runs with
 `npx -y github:satorici/satori-mcp`. See https://docs-v2.satori.ci/modes/mcp for agent setup.
 
 ## License

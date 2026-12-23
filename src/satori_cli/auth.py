@@ -10,7 +10,7 @@ def get_token() -> str:
     if token := config.get("token"):
         return token
 
-    raise AuthError("Login required")
+    raise AuthError("Not logged in. Run: satori login (or set SATORI_TOKEN)")
 
 
 class SatoriAuth(Auth):

@@ -14,6 +14,7 @@ from .commands.execution import execution
 from .commands.issue import issue, issues
 from .commands.job import job, jobs
 from .commands.local import local
+from .commands.login import login
 from .commands.monitor import list_monitors, monitor
 from .commands.organization import organization, organizations
 from .commands.output import output
@@ -70,6 +71,7 @@ def cli(
         list_jobs(page, quantity, None, visibility)
 
 
+cli.add_command(login)
 cli.add_command(config_)
 cli.add_command(local)
 cli.add_command(run)

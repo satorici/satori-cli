@@ -15,7 +15,7 @@ def _isolated_config(tmp_path, monkeypatch):
 def test_get_token_raises_without_token(tmp_path, monkeypatch):
     cfg = _isolated_config(tmp_path, monkeypatch)
     monkeypatch.setattr(auth, "config", cfg)
-    with pytest.raises(AuthError, match="Login required"):
+    with pytest.raises(AuthError, match="Not logged in. Run: satori login"):
         auth.get_token()
 
 
