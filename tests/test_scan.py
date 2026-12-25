@@ -35,7 +35,7 @@ def test_scan_with_playbook_option(monkeypatch):
         request["path"] = path
         request["body"] = json
         return _FakeResponse(
-            _scan_response("satori://code/python/pyspector_v2.yml")
+            _scan_response("satori://code/python/pyspector.yml")
         )
 
     monkeypatch.setattr("satori_cli.commands.scan.client.post", post)
@@ -46,7 +46,7 @@ def test_scan_with_playbook_option(monkeypatch):
         [
             "satorici/satori-cli",
             "--playbook",
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "-q",
             "1",
         ],
@@ -54,7 +54,7 @@ def test_scan_with_playbook_option(monkeypatch):
 
     assert result.exit_code == 0, result.output
     assert request["path"] == "/jobs/scans"
-    assert request["body"]["playbook_source"] == "satori://code/python/pyspector_v2.yml"
+    assert request["body"]["playbook_source"] == "satori://code/python/pyspector.yml"
     assert request["body"]["repository_data"] == {"repository": "satorici/satori-cli"}
     assert request["body"]["criteria"] == {"quantity": 1}
 
@@ -66,7 +66,7 @@ def test_scan_with_positional_source(monkeypatch):
         request["path"] = path
         request["body"] = json
         return _FakeResponse(
-            _scan_response("satori://code/python/pyspector_v2.yml")
+            _scan_response("satori://code/python/pyspector.yml")
         )
 
     monkeypatch.setattr("satori_cli.commands.scan.client.post", post)
@@ -76,7 +76,7 @@ def test_scan_with_positional_source(monkeypatch):
         scan,
         [
             "satorici/satori-cli",
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "-q",
             "1",
         ],
@@ -84,7 +84,7 @@ def test_scan_with_positional_source(monkeypatch):
 
     assert result.exit_code == 0, result.output
     assert request["path"] == "/jobs/scans"
-    assert request["body"]["playbook_source"] == "satori://code/python/pyspector_v2.yml"
+    assert request["body"]["playbook_source"] == "satori://code/python/pyspector.yml"
     assert request["body"]["criteria"] == {"quantity": 1}
 
 
@@ -137,7 +137,7 @@ def test_command_generator_scan_order():
     cmd = command_generator(
         {
             "type": "SCAN",
-            "playbook_source": "satori://code/python/pyspector_v2.yml",
+            "playbook_source": "satori://code/python/pyspector.yml",
             "repository_data": {"repository": "satorici/satori-cli"},
             "criteria": {"quantity": 1},
         }
@@ -145,7 +145,7 @@ def test_command_generator_scan_order():
 
     assert (
         cmd
-        == "satori scan satorici/satori-cli satori://code/python/pyspector_v2.yml -q 1"
+        == "satori scan satorici/satori-cli satori://code/python/pyspector.yml -q 1"
     )
 
 

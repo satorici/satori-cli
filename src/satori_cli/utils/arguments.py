@@ -7,7 +7,9 @@ from .repo import is_github_repo, is_wildcard_repo, wildcard_owner
 
 
 RUN_PLAYBOOK_ALIASES = {
-    "pyspector": "satori://code/python/pyspector_v2.yml",
+    "codeql": "satori://code/codeql.yml",
+    "jsspector": "satori://code/javascript/jsspector.yml",
+    "pyspector": "satori://code/python/pyspector.yml",
     "semgrep": "satori://code/semgrep.yml",
 }
 

@@ -138,7 +138,7 @@ def test_run_existing_owner_named_dir_still_runs_locally(monkeypatch, tmp_path):
     monkeypatch.setattr("satori_cli.commands.run.stdout.print", lambda *args: None)
 
     result = CliRunner().invoke(
-        run, ["satorici", "-p", "satori://code/python/pyspector_v2.yml"]
+        run, ["satorici", "-p", "satori://code/python/pyspector.yml"]
     )
 
     assert result.exit_code == 0, result.output

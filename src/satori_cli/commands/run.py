@@ -253,11 +253,12 @@ def run(
 ):
     """Run a playbook remotely.
 
-    SOURCE may be a regular source, a playbook alias (pyspector or semgrep;
-    aliases run against the current directory), or owner/repo when that path
-    does not exist locally. For owner/repo without --playbook / -p, the API
-    uses the repository root .satori.yml. SOURCE may be omitted when --repo
-    is given (same scan behavior).
+    SOURCE may be a regular source, a playbook alias (codeql, jsspector,
+    pyspector or semgrep; aliases run against the current directory, and
+    ./codeql is a folder of that name), or owner/repo when that path does not
+    exist locally. For owner/repo without --playbook / -p, the API uses the
+    repository root .satori.yml. SOURCE may be omitted when --repo is given
+    (same scan behavior).
 
     --repo owner/* (or --repo owner) scans the HEAD of every repository of
     owner in one job, each with its own root .satori.yml unless a playbook is

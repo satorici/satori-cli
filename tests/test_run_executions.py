@@ -4,7 +4,7 @@ from click.testing import CliRunner
 from satori_cli.commands.run import _require_first_execution_id, run
 from satori_cli.exceptions import SatoriError
 from satori_cli.models import Source
-from satori_cli.utils.arguments import _RunSourceParam
+from satori_cli.utils.arguments import RUN_PLAYBOOK_ALIASES, _RunSourceParam
 from tests.ids import pid
 
 JOB_ID = pid("job", 99)
@@ -40,7 +40,9 @@ def test_require_first_execution_id_raises_on_empty(monkeypatch):
 @pytest.mark.parametrize(
     ("alias", "playbook_uri"),
     [
-        ("pyspector", "satori://code/python/pyspector_v2.yml"),
+        ("codeql", "satori://code/codeql.yml"),
+        ("jsspector", "satori://code/javascript/jsspector.yml"),
+        ("pyspector", "satori://code/python/pyspector.yml"),
         ("semgrep", "satori://code/semgrep.yml"),
     ],
 )
@@ -228,8 +230,8 @@ def test_run_help_lists_playbook_aliases():
     result = CliRunner().invoke(run, ["--help"])
 
     assert result.exit_code == 0
-    assert "pyspector" in result.output
-    assert "semgrep" in result.output
+    for alias in RUN_PLAYBOOK_ALIASES:
+        assert alias in result.output
     assert "--expire" in result.output
     assert "--notify" in result.output
 
@@ -245,7 +247,7 @@ def test_run_with_repo_creates_scan(monkeypatch, repo_flag):
             {
                 "id": JOB_ID,
                 "type": "SCAN",
-                "playbook_source": "satori://code/python/pyspector_v2.yml",
+                "playbook_source": "satori://code/python/pyspector.yml",
                 "visibility": "PRIVATE",
                 "created_at": "2026-01-01T00:00:00Z",
                 "repository_data": {"repository": "satorici/satori-cli"},
@@ -263,7 +265,7 @@ def test_run_with_repo_creates_scan(monkeypatch, repo_flag):
     result = CliRunner().invoke(
         run,
         [
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             repo_flag,
             "satorici/satori-cli",
         ],
@@ -271,7 +273,7 @@ def test_run_with_repo_creates_scan(monkeypatch, repo_flag):
 
     assert result.exit_code == 0, result.output
     assert request["path"] == "/jobs/scans"
-    assert request["body"]["playbook_source"] == "satori://code/python/pyspector_v2.yml"
+    assert request["body"]["playbook_source"] == "satori://code/python/pyspector.yml"
     assert request["body"]["repository_data"] == {"repository": "satorici/satori-cli"}
     assert request["body"]["criteria"] == {"quantity": 1}
 
@@ -285,7 +287,7 @@ def test_run_with_repo_output_waits_and_shows(monkeypatch):
             {
                 "id": JOB_ID,
                 "type": "SCAN",
-                "playbook_source": "satori://code/python/pyspector_v2.yml",
+                "playbook_source": "satori://code/python/pyspector.yml",
                 "visibility": "PRIVATE",
                 "created_at": "2026-01-01T00:00:00Z",
                 "repository_data": {"repository": "satorici/satori-cli"},
@@ -315,7 +317,7 @@ def test_run_with_repo_output_waits_and_shows(monkeypatch):
     result = CliRunner().invoke(
         run,
         [
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "--repo",
             "satorici/satori-cli",
             "--output",
@@ -336,7 +338,7 @@ def test_run_with_repo_verify_waits_and_verifies(monkeypatch):
             {
                 "id": JOB_ID,
                 "type": "SCAN",
-                "playbook_source": "satori://code/python/pyspector_v2.yml",
+                "playbook_source": "satori://code/python/pyspector.yml",
                 "visibility": "PRIVATE",
                 "created_at": "2026-01-01T00:00:00Z",
                 "repository_data": {"repository": "satorici/satori-cli"},
@@ -372,7 +374,7 @@ def test_run_with_repo_verify_waits_and_verifies(monkeypatch):
     result = CliRunner().invoke(
         run,
         [
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "--repo",
             "satorici/satori-cli",
             "--verify",
@@ -469,7 +471,7 @@ def test_run_owner_repo_with_playbook_creates_scan(monkeypatch):
             {
                 "id": JOB_ID,
                 "type": "SCAN",
-                "playbook_source": "satori://code/python/pyspector_v2.yml",
+                "playbook_source": "satori://code/python/pyspector.yml",
                 "visibility": "PRIVATE",
                 "created_at": "2026-01-01T00:00:00Z",
                 "repository_data": {"repository": "satorici/satori-cli"},
@@ -489,13 +491,13 @@ def test_run_owner_repo_with_playbook_creates_scan(monkeypatch):
         [
             "satorici/satori-cli",
             "-p",
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
         ],
     )
 
     assert result.exit_code == 0, result.output
     assert request["path"] == "/jobs/scans"
-    assert request["body"]["playbook_source"] == "satori://code/python/pyspector_v2.yml"
+    assert request["body"]["playbook_source"] == "satori://code/python/pyspector.yml"
     assert request["body"]["repository_data"] == {"repository": "satorici/satori-cli"}
 
 
@@ -590,13 +592,13 @@ def test_run_existing_local_owner_repo_dir_is_run_not_scan(monkeypatch, tmp_path
     monkeypatch.setattr("satori_cli.commands.run.stdout.print", lambda *args: None)
 
     result = CliRunner().invoke(
-        run, ["owner/repo", "-p", "satori://code/python/pyspector_v2.yml"]
+        run, ["owner/repo", "-p", "satori://code/python/pyspector.yml"]
     )
 
     assert result.exit_code == 0, result.output
     assert request["path"] == "/jobs/runs"
     assert request["body"]["with_files"] is True
-    assert request["body"]["playbook_source"] == "satori://code/python/pyspector_v2.yml"
+    assert request["body"]["playbook_source"] == "satori://code/python/pyspector.yml"
 
 
 def test_run_owner_repo_conflicts_with_different_repo_flag():
@@ -605,7 +607,7 @@ def test_run_owner_repo_conflicts_with_different_repo_flag():
         [
             "satorici/satori-cli",
             "-p",
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "--repo",
             "other/repo",
         ],
@@ -625,7 +627,7 @@ def test_run_owner_repo_same_repo_flag_ok(monkeypatch):
             {
                 "id": JOB_ID,
                 "type": "SCAN",
-                "playbook_source": "satori://code/python/pyspector_v2.yml",
+                "playbook_source": "satori://code/python/pyspector.yml",
                 "visibility": "PRIVATE",
                 "created_at": "2026-01-01T00:00:00Z",
                 "repository_data": {"repository": "satorici/satori-cli"},
@@ -645,7 +647,7 @@ def test_run_owner_repo_same_repo_flag_ok(monkeypatch):
         [
             "satorici/satori-cli",
             "-p",
-            "satori://code/python/pyspector_v2.yml",
+            "satori://code/python/pyspector.yml",
             "--repo",
             "satorici/satori-cli",
         ],
