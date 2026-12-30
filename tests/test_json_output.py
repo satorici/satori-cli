@@ -61,6 +61,7 @@ def test_job_actions_print_json(monkeypatch, group, module, method, action, stat
 
 
 def test_stop_run_prints_json(monkeypatch):
+    _record(monkeypatch, "stop", "get", {"type": "RUN"})
     requests = _record(monkeypatch, "stop", "patch", {})
 
     result = CliRunner().invoke(stop, ["run", JOB_ID, "--json"])

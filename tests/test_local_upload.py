@@ -194,17 +194,34 @@ def test_an_interrupt_after_the_upload_keeps_the_results(satori, run_job, monkey
     assert told == []
 
 
-@pytest.mark.parametrize("local", [False, True])
-def test_stop_run_stops_both_kinds(monkeypatch, local):
+@pytest.mark.parametrize(
+    "words", ["stop run ID", "stop ID", "job ID stop", "job stop ID"]
+)
+@pytest.mark.parametrize("kind", ["run", "local", "scan"])
+def test_the_id_is_enough_to_stop_a_job(monkeypatch, kind, words):
     from satori_cli.commands import stop
 
     asked = []
-
-    def patch(path, json):
-        asked.append(path)
-        return answer(404 if local and "/runs/" in path else 200, "https://api.example")
-
-    monkeypatch.setattr(stop.client, "patch", patch)
-    result = CliRunner().invoke(cli, ["stop", "run", JOB_ID])
+    url = "https://api.example"
+    monkeypatch.setattr(
+        stop.client, "get", lambda path: answer(200, url, json={"type": kind.upper()})
+    )
+    monkeypatch.setattr(stop.client, "patch", lambda path, json: asked.append(path))
+    result = CliRunner().invoke(cli, words.replace("ID", JOB_ID).split())
     assert result.exit_code == 0, result.output
-    assert asked == [f"/jobs/runs/{JOB_ID}"] + [f"/jobs/locals/{JOB_ID}"] * local
+    assert asked == [f"/jobs/{kind}s/{JOB_ID}"]
+    assert "Run stopped" in result.output
+
+
+def test_a_monitor_is_not_stopped_by_accident(monkeypatch):
+    from satori_cli.commands import stop
+
+    monkeypatch.setattr(
+        stop.client,
+        "get",
+        lambda path: answer(200, "https://api.example", json={"type": "MONITOR"}),
+    )
+    monkeypatch.setattr(stop.client, "patch", lambda *_, **__: pytest.fail("stopped"))
+    result = CliRunner().invoke(cli, ["stop", JOB_ID])
+    assert result.exit_code != 0
+    assert "satori monitor" in str(result.exception)
