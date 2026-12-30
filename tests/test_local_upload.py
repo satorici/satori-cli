@@ -145,3 +145,66 @@ def test_the_network_may_fail_once(satori, monkeypatch):
     monkeypatch.setattr(local_run.httpx2, "post", once_away)
     local_run.upload_results(JOB_ID, io.BytesIO(b"x"), "FINISHED", FIRST)
     assert satori.uploads[0][2] == b"x"
+
+
+def test_a_run_that_is_interrupted_does_not_wait_forever(satori, run_job, monkeypatch):
+    told = []
+    monkeypatch.setattr(
+        local_run.client,
+        "patch",
+        lambda path, json, **_: told.append((path, json)),
+    )
+
+    async def interrupted(*_, **__):
+        yield {"path": "test"}, {"stdout": b"hello"}
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(local_run, "process_commands", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run_job()
+    assert told == [(f"/jobs/locals/{JOB_ID}", {"status": "CANCELED"})]
+    assert satori.uploads == []
+
+
+def test_ctrl_c_leaves_also_when_satori_does_not_answer(satori, run_job, monkeypatch):
+    def nobody(path, **_):
+        raise httpx2.ConnectError("no network")
+
+    async def interrupted(*_, **__):
+        raise KeyboardInterrupt
+        yield
+
+    monkeypatch.setattr(local_run.client, "patch", nobody)
+    monkeypatch.setattr(local_run, "process_commands", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run_job()
+
+
+def test_an_interrupt_after_the_upload_keeps_the_results(satori, run_job, monkeypatch):
+    told = []
+    monkeypatch.setattr(local_run.client, "patch", lambda path, **_: told.append(path))
+
+    def interrupted(*_, **__):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(local_run.client, "get", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run_job()
+    assert len(satori.uploads) == 1
+    assert told == []
+
+
+@pytest.mark.parametrize("local", [False, True])
+def test_stop_run_stops_both_kinds(monkeypatch, local):
+    from satori_cli.commands import stop
+
+    asked = []
+
+    def patch(path, json):
+        asked.append(path)
+        return answer(404 if local and "/runs/" in path else 200, "https://api.example")
+
+    monkeypatch.setattr(stop.client, "patch", patch)
+    result = CliRunner().invoke(cli, ["stop", "run", JOB_ID])
+    assert result.exit_code == 0, result.output
+    assert asked == [f"/jobs/runs/{JOB_ID}"] + [f"/jobs/locals/{JOB_ID}"] * local

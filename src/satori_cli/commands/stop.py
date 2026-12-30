@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx2
 import rich_click as click
 
 from ..api import client
@@ -20,7 +21,13 @@ def stop():
 @job_id_arg
 @opts.json_opt
 def run(run_id: str, **kwargs):
-    client.patch(f"/jobs/runs/{run_id}", json={"status": "CANCELED"})
+    """Stop the run RUN_ID. Of a local run, which Ctrl-C stops, only the wait for its results ends."""
+    try:
+        client.patch(f"/jobs/runs/{run_id}", json={"status": "CANCELED"})
+    except httpx2.HTTPStatusError as e:
+        if e.response.status_code != 404:
+            raise
+        client.patch(f"/jobs/locals/{run_id}", json={"status": "CANCELED"})
     if is_json_output():
         stdout.print_json(data={"id": run_id, "status": "CANCELED"})
     else:

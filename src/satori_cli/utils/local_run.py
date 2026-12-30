@@ -89,6 +89,14 @@ def upload_kept_results(path: Path) -> str:
     return job_id
 
 
+def _give_up(job_id: str) -> None:
+    """Tell Satori that no results will come, so that the job does not wait for them forever."""
+    try:
+        client.patch(f"/jobs/locals/{job_id}", json={"status": "CANCELED"}, timeout=5)
+    except (httpx2.HTTPError, SatoriError):
+        pass  # whoever pressed Ctrl-C wants to leave, whatever Satori answers
+
+
 async def run_local_job(
     playbook_source: str,
     *,
@@ -127,6 +135,7 @@ async def run_local_job(
     own_results = results is None
     results = results if results is not None else SpooledTemporaryFile()
     timed_out = False
+    running = True
     try:
         with SpooledTemporaryFile() as recipe:
             res = await asyncio.to_thread(httpx2.get, local_job["recipe_url"])
@@ -156,6 +165,7 @@ async def run_local_job(
             except TimedOut:
                 timed_out = True
 
+        running = False
         status = "CANCELED" if timed_out else "FINISHED"
         in_time = time.time() - began < FORM_LASTS
         form = local_job["results_upload"] if in_time else None
@@ -190,6 +200,10 @@ async def run_local_job(
                 if report := execution.get("report"):
                     break
             await asyncio.sleep(poll_interval)
+    except (asyncio.CancelledError, KeyboardInterrupt):
+        if running:
+            _give_up(local_job["id"])
+        raise
     finally:
         if own_results:
             results.close()
