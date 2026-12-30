@@ -31,6 +31,7 @@ from .commands.shards import shards
 from .commands.shell import shell
 from .commands.stop import stop
 from .commands.update import update
+from .commands.upload import upload
 from .commands.webhook import webhook
 from .commands.whoami import whoami
 from .exceptions import SatoriError
@@ -95,6 +96,7 @@ cli.add_command(stop)
 cli.add_command(search)
 cli.add_command(shards)
 cli.add_command(update)
+cli.add_command(upload)
 cli.add_command(output)
 cli.add_command(shell)
 cli.add_command(whoami)
@@ -120,7 +122,11 @@ def main():
         cli()
         return
     except HTTPStatusError as e:
-        stderr.print_json(e.response.text)
+        try:
+            stderr.print_json(e.response.text)
+        except ValueError:
+            # Not from the API itself: S3 answers in XML, a gateway in HTML
+            stderr.print(f"ERROR: {e}", e.response.text[:500], sep="\n", markup=False)
     except TransportError as e:
         # a network timeout / connection failure: a clean message, not a traceback (the name
         # is kept so callers that retry transient errors can still recognise it)

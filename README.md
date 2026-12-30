@@ -105,6 +105,7 @@ Running `satori` with no subcommand lists your jobs (dashboard). Use `--public` 
 | `login` | Log in through the dashboard and save the token; `--paste` asks for a token instead, `--profile` picks the profile |
 | `config [key] [value]` | View or set config values for a profile |
 | `local` | Run a playbook locally against the Satori API |
+| `upload <file>` | Upload the results that a local run kept because Satori did not take them |
 | `run` | Submit and run a playbook job remotely |
 | `scan` | Start a repository scan job, or manage one with `scan ID [status\|pause\|resume\|stop\|clean\|delete]` |
 | `scans` | List scan jobs (paginated) |
