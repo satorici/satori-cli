@@ -1,8 +1,10 @@
 import asyncio
+import os
 from time import perf_counter
 
 import pytest
 
+from satori_cli.utils.execution import runner
 from satori_cli.utils.execution.runner import TimedOut, process_commands, run_command
 from satori_cli.utils.execution.models import ResultCache
 
@@ -162,3 +164,29 @@ def test_global_timeout_stops_a_parallel_batch():
     start = perf_counter()
     asyncio.run(main())
     assert perf_counter() - start < 2
+
+
+@pytest.mark.parametrize("answer", ["exit", ":"])
+def test_an_interrupted_command_is_told_to_end_and_ended(tmp_path, answer, monkeypatch):
+    # Ctrl-C does not reach it: it runs in a session of its own
+    ended = runner._end
+    monkeypatch.setattr(runner, "_end", lambda p, group: ended(p, group, grace=1))
+    told, pid = tmp_path / "told", tmp_path / "pid"
+    command = (
+        f"trap 'echo told > {told}; {answer}' TERM; echo $$ > {pid}; "
+        "while :; do sleep 0.1; done"
+    )
+
+    async def interrupt():
+        never = asyncio.Event()
+        task = asyncio.create_task(run_command(never, never, command, shell=True))
+        while not (pid.exists() and pid.read_text().strip()):
+            await asyncio.sleep(0.05)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    asyncio.run(interrupt())
+    assert told.read_text() == "told\n"
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(pid.read_text()), 0)

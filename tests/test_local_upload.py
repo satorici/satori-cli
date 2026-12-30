@@ -225,3 +225,34 @@ def test_a_monitor_is_not_stopped_by_accident(monkeypatch):
     result = CliRunner().invoke(cli, ["stop", JOB_ID])
     assert result.exit_code != 0
     assert "satori monitor" in str(result.exception)
+
+
+def test_a_run_that_was_stopped_from_elsewhere_ends_here_too(
+    satori, run_job, monkeypatch
+):
+    answers = iter(["WAITING_RESULTS", None, "CANCELED"])
+    ended = []
+
+    def job(path, **_):
+        assert path == f"/jobs/{JOB_ID}"
+        status = next(answers)
+        if status is None:
+            raise httpx2.ConnectError("no network for a moment")
+        return httpx2.Response(200, json={"id": JOB_ID, "status": status})
+
+    async def long(*_, **__):
+        yield {"path": "test"}, {"stdout": b"hello"}
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            ended.append(True)
+            raise
+
+    monkeypatch.setattr(local_run.client, "get", job)
+    monkeypatch.setattr(local_run.client, "patch", lambda *_, **__: pytest.fail("told"))
+    monkeypatch.setattr(local_run, "process_commands", long)
+    monkeypatch.setattr(local_run, "STOP_ASKED_EVERY", 0.01)
+    with pytest.raises(SatoriError, match="the run was stopped"):
+        run_job()
+    assert ended == [True]
+    assert satori.uploads == []

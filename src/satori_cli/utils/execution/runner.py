@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import logging
 import os
 import shlex
@@ -39,6 +40,24 @@ async def _drain_stream(
         buf.extend(chunk)
         if on_chunk is not None:
             on_chunk(chunk)
+
+
+async def _end(process: subprocess.Process, group: bool, grace: float = 15) -> None:
+    """Tell a command to end, and end it when it has not after ``grace`` seconds."""
+
+    def tell(number: int) -> None:
+        with contextlib.suppress(ProcessLookupError):
+            if group:
+                os.killpg(process.pid, number)
+            else:
+                process.send_signal(number)
+
+    tell(signal.SIGTERM)
+    try:
+        await asyncio.wait_for(process.wait(), grace)
+    except (asyncio.TimeoutError, asyncio.CancelledError):
+        tell(signal.SIGKILL)
+        await process.wait()
 
 
 async def run_command(
@@ -98,7 +117,16 @@ async def run_command(
         asyncio.create_task(stop_event.wait()),
     ]
 
-    done, pending = await asyncio.wait(waiters, return_when="FIRST_COMPLETED")
+    try:
+        done, pending = await asyncio.wait(waiters, return_when="FIRST_COMPLETED")
+    except asyncio.CancelledError:
+        # Ctrl-C does not reach a command in a session of its own. It gets the time to put away
+        # what it has started, such as containers.
+        await _end(p, bool(shell))
+        for t in waiters:
+            t.cancel()
+        await asyncio.wait((stdout_task, stderr_task), timeout=1)
+        raise
 
     if done != {p_task}:
         if not shell:

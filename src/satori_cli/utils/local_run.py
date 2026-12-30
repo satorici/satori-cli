@@ -1,6 +1,7 @@
 """Silent core of a local run: nothing in here may print; callers report progress via callbacks."""
 
 import asyncio
+import contextlib
 import os
 import shutil
 import time
@@ -31,6 +32,8 @@ KEPT_RESULTS = SATORI_HOME / "results"
 FORM_LASTS = 50 * 60
 #: Seconds to wait before each attempt to upload
 UPLOAD_PAUSES = (0, 5, 30)
+#: Seconds between two questions whether somebody has stopped the run
+STOP_ASKED_EVERY = 20
 
 
 @dataclass
@@ -97,6 +100,16 @@ def _give_up(job_id: str) -> None:
         pass  # whoever pressed Ctrl-C wants to leave, whatever Satori answers
 
 
+async def _until_stopped(job_id: str) -> None:
+    """Return when the job was closed from elsewhere, with ``satori stop ID`` or on the dashboard."""
+    while True:
+        await asyncio.sleep(STOP_ASKED_EVERY)
+        with contextlib.suppress(httpx2.HTTPError):
+            job = await asyncio.to_thread(client.get, f"/jobs/{job_id}", timeout=10)
+            if job.json().get("status") == "CANCELED":
+                return
+
+
 async def run_local_job(
     playbook_source: str,
     *,
@@ -132,6 +145,17 @@ async def run_local_job(
     if on_job is not None:
         on_job(local_job)
 
+    # `satori stop` closes the job in Satori: whoever runs its commands has to ask
+    run_itself = asyncio.current_task()
+    stopped = False
+
+    async def end_when_stopped() -> None:
+        nonlocal stopped
+        await _until_stopped(local_job["id"])
+        stopped = True
+        run_itself.cancel()
+
+    asking = asyncio.create_task(end_when_stopped())
     own_results = results is None
     results = results if results is not None else SpooledTemporaryFile()
     timed_out = False
@@ -166,6 +190,7 @@ async def run_local_job(
                 timed_out = True
 
         running = False
+        asking.cancel()
         status = "CANCELED" if timed_out else "FINISHED"
         in_time = time.time() - began < FORM_LASTS
         form = local_job["results_upload"] if in_time else None
@@ -200,11 +225,14 @@ async def run_local_job(
                 if report := execution.get("report"):
                     break
             await asyncio.sleep(poll_interval)
-    except (asyncio.CancelledError, KeyboardInterrupt):
+    except (asyncio.CancelledError, KeyboardInterrupt) as e:
+        if stopped:
+            raise SatoriError("the run was stopped") from e
         if running:
             _give_up(local_job["id"])
         raise
     finally:
+        asking.cancel()
         if own_results:
             results.close()
 
